@@ -30,7 +30,7 @@ test:
 	$(PYTEST) -q backend/tests
 
 eval:
-	$(PYTHON) -m app.eval
+	@$(PYTHON) -m app.eval
 
 flow:
 	$(PYTHON) scripts/demo_flow.py
