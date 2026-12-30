@@ -1,0 +1,132 @@
+# practice-ops-demo configuration
+# Every threshold, deadline and legal-style value below is a SAMPLE VALUE ONLY.
+# UNAPPROVED: dietitian or attorney to confirm.
+# Counsel must verify every value in this file before any real-world use.
+# This demo is not legal, compliance or medical advice.
+
+demo:
+  date: "2026-03-16" # Demo date (fixed)
+  date_label: "Demo date (fixed)"
+  banner: "SYNTHETIC DEMO - NOT MEDICAL ADVICE - NOT LEGAL ADVICE - NOT A HIPAA-COMPLIANT PRODUCT - NO REAL PATIENT DATA"
+  synthetic_banner: "Synthetic data only: no PHI"
+  legal_footer: "Demo, not legal or compliance advice."
+  unapproved_label: "UNAPPROVED: dietitian or attorney to confirm"
+  sandbox_label: "Sandbox session: resets on reload"
+  persisted_label: "Persisted seeded audit log"
+  read_only_public: true
+
+holidays:
+  # Sample US federal-style holiday list for the business-day calculator.
+  # UNAPPROVED: dietitian or attorney to confirm.
+  dates:
+    - "2026-01-01"
+    - "2026-01-19"
+    - "2026-02-16"
+    - "2026-05-25"
+    - "2026-06-19"
+    - "2026-07-03"
+    - "2026-07-04"
+    - "2026-09-07"
+    - "2026-10-12"
+    - "2026-11-11"
+    - "2026-11-26"
+    - "2026-11-27"
+    - "2026-12-25"
+    - "2027-01-01"
+    - "2027-07-19"
+
+gfe:
+  # T1 Good Faith Estimate sample values. UNAPPROVED: dietitian or attorney to confirm.
+  ahead_min_business_days: 3
+  ahead_max_business_days: 9
+  short_notice_business_days: 1
+  long_notice_business_days: 3
+  request_business_days: 3
+  short_notice_policy: "no_gfe_required_unless_requested"
+  short_notice_message: "No GFE required unless requested. Confirm with counsel"
+  applies_to_insurance_types:
+    - "uninsured"
+    - "self_pay"
+
+licence:
+  # L1 sample values. UNAPPROVED: dietitian or attorney to confirm.
+  staleness_days: 365
+  required_for_modality: "video"
+
+medicare_mnt:
+  # T2 sample values. UNAPPROVED: dietitian or attorney to confirm.
+  first_year_hours: 3
+  first_year_basis: "calendar_year_of_first_session"
+  later_year_hours: 2
+  warning_remaining_minutes: 60
+  referral_expiry_alert_days: 14
+
+record_access:
+  # T3 sample values. UNAPPROVED: dietitian or attorney to confirm.
+  response_days: 15
+  extension_days: 30
+  max_extensions: 1
+  extension_reason_required: true
+
+notes:
+  # T4 sample values. UNAPPROVED: dietitian or attorney to confirm.
+  unsigned_after_hours: 24
+
+message_sla:
+  # T4 / M1 sample values. UNAPPROVED: dietitian or attorney to confirm.
+  admin_business_days: 1
+  clinical_business_days: 2
+  red_flag_same_day: true
+
+consent:
+  # C1 fixed patient-facing text. These are the ONLY automated patient-facing texts.
+  portal_notification: "A message is waiting in your portal."
+  emergency_notice: "If this is an emergency, call 911. If you are in a mental health crisis, call or text 988."
+  require_consent_for_notification: true
+
+break_glass:
+  # A1 sample values. UNAPPROVED: dietitian or attorney to confirm.
+  max_duration_minutes: 240
+  default_duration_minutes: 60
+  owner_can_revoke: true
+
+rule_pack:
+  # A3 sample values. UNAPPROVED: dietitian or attorney to confirm.
+  owner_only_signoff_default: false
+  allow_roles:
+    - "practice_owner"
+    - "dietitian"
+
+vendor_baa:
+  # A5 sample value. UNAPPROVED: dietitian or attorney to confirm.
+  updated_terms_date: "2027-07-19"
+  block_outdated: true
+  categories:
+    - "cloud"
+    - "texting"
+    - "video"
+    - "ai_tool"
+
+data_use:
+  # A6 sample value. UNAPPROVED: dietitian or attorney to confirm.
+  restricted_purposes:
+    - "model_evaluation"
+    - "model_improvement"
+  require_permission: true
+  require_deidentified: true
+
+intake:
+  # Evidence-first intake review. UNAPPROVED: dietitian or attorney to confirm.
+  required_fields:
+    - "allergy"
+    - "medication"
+    - "referral"
+    - "condition"
+  referral_expiry_alert_days: 14
+
+llm_adapter:
+  # Optional LLM adapter. Disabled by default; deterministic mock classifier is the default.
+  enabled: false
+  provider: "OpenAI-compatible (not configured)"
+  label: "Optional LLM adapter (disabled by default)"
+  requires_baa: true
