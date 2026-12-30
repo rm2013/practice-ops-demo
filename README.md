@@ -301,6 +301,7 @@ practice-ops-demo/
 ├── .github/workflows/ci.yml
 ├── config/demo.yaml             # ALL rule values (sample, unapproved)
 ├── docs/rules.md                # every rule ID, description, sample value, test location
+├── docs/decisions.md            # demo-vs-production decision, deployment status, session notes
 ├── eval/golden_messages.json    # 50 synthetic labeled messages
 ├── scripts/demo_flow.py         # full acceptance flow runner
 ├── backend/
