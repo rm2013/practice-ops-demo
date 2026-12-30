@@ -2,6 +2,8 @@
 
 **SYNTHETIC DEMO - NOT MEDICAL ADVICE - NOT LEGAL ADVICE - NOT A HIPAA-COMPLIANT PRODUCT - NO REAL PATIENT DATA**
 
+**Live demo:** [https://practice-ops-demo.ssc-i.com](https://practice-ops-demo.ssc-i.com)
+
 A synthetic operations console for a management company (**ManagementCo**) that provides software, scheduling, billing support and administrative services to dietitian-owned practices (**PracticeTenants**). It demonstrates deterministic rules, role-based access, compliance gating, evidence-first intake review, message triage, and honest evaluation metrics.
 
 > **Demo, not legal or compliance advice.**

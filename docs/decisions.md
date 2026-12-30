@@ -16,9 +16,11 @@ evaluation.
 - Local path: `/home/rashid/workspace/practice-ops-demo`
 - GitHub repository: `git@github.com:rm2013/practice-ops-demo.git`
 - Default branch: `main` (tracks `origin/main`)
-- Latest deployment-relevant commit: `c2e71c2` (merge with GitHub initial commit)
-- Vercel: **configured but not deployed** (no Vercel credentials were available in the
-  build environment). The repository is ready to import into Vercel.
+- Latest deployment-relevant commit: `6817ea8` (deployment notes updated; Vercel config
+  landed in `429214d`)
+- Vercel deployment: **live at https://practice-ops-demo.ssc-i.com** (verified 2026-12-30:
+  `/api/health` returned `status: ok`, `read_only: true` and the demo banner; `/` returned
+  HTTP 200).
 
 The demo was originally pushed to the URL with the typo `practice-ops-dmo.git`; GitHub
 reported that the repository moved to `practice-ops/demo`. The local `origin` was updated
@@ -159,7 +161,13 @@ under `backend/`.
 
 ## 6. Vercel deployment status
 
-The repository is pre-configured for Vercel but **has not been deployed**.
+The demo is deployed on Vercel at **https://practice-ops-demo.ssc-i.com**.
+
+Verified on 2026-12-30:
+
+- `GET https://practice-ops-demo.ssc-i.com/api/health` → HTTP 200:
+  `{"status":"ok","synthetic":true,"read_only":true,"banner":"SYNTHETIC DEMO - NOT MEDICAL ADVICE - NOT LEGAL ADVICE - NOT A HIPAA-COMPLIANT PRODUCT - NO REAL PATIENT DATA"}`
+- `GET https://practice-ops-demo.ssc-i.com/` → HTTP 200 (serves the built React/Vite app).
 
 Configuration:
 
@@ -177,11 +185,11 @@ Configuration:
 - `.vercelignore` excludes local/dev artifacts.
 - No environment variables or API keys are required.
 
-Deployment steps when ready:
+Redeploying after changes:
 
 ```bash
-# Push to GitHub, then import the repo in Vercel
-# or:
+# Push to GitHub (main); the connected Vercel project deploys from the repository
+# or from the CLI:
 npm i -g vercel
 vercel login
 vercel          # preview
@@ -189,11 +197,11 @@ vercel --prod   # production
 ```
 
 The first Vercel deployment of a new project goes to production, so verify any preview
-first. This file should be updated with the deployed URL once deployment happens.
+first. The live deployment is at https://practice-ops-demo.ssc-i.com.
 
 ## 7. Known caveats / next steps
 
-- Not deployed to Vercel yet.
+- Live deployment: https://practice-ops-demo.ssc-i.com (Vercel).
 - Vercel build runs `npm ci` in the Python build step; if that is unavailable in a given
   Vercel plan/setting, use the Docker image or Vercel Services (Vite frontend service +
   FastAPI backend service) and ensure `config/demo.yaml` and `eval/golden_messages.json`
