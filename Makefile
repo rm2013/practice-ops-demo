@@ -1,6 +1,7 @@
 PYTHON ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 PYTEST ?= .venv/bin/pytest
+PORT ?= 8000
 PYTHONPATH := backend
 export PYTHONPATH
 
@@ -24,7 +25,7 @@ reset-db:
 	$(PYTHON) -m app.seed
 
 run: seed frontend-build
-	$(PYTHON) -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+	$(PYTHON) -m uvicorn app.main:app --host 0.0.0.0 --port $(PORT)
 
 test:
 	$(PYTEST) -q backend/tests
@@ -39,4 +40,4 @@ docker-build:
 	docker build -t practice-ops-demo:latest .
 
 docker-run: docker-build
-	docker run --rm -p 8000:8000 --name practice-ops-demo practice-ops-demo:latest
+	docker run --rm -p $(PORT):8000 --name practice-ops-demo practice-ops-demo:latest

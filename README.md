@@ -25,6 +25,16 @@ make flow           # runs scripts/demo_flow.py (full acceptance flow)
 
 Open **http://localhost:8000** after `make run`.
 
+To use a different port, override `PORT` (default `8000`):
+
+```bash
+make run PORT=9000                          # serves on http://localhost:9000
+make docker-run PORT=9000                   # maps host port 9000 -> container 8000
+PORT=9000 docker compose up --build         # compose port override
+# or run uvicorn directly:
+PYTHONPATH=backend .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 9000
+```
+
 For frontend hot reload during development:
 
 ```bash
