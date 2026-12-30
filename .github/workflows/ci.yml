@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend tests and eval (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Seed synthetic database
+        run: PYTHONPATH=backend python -m app.seed
+      - name: Run pytest suite
+        run: PYTHONPATH=backend pytest -q backend/tests
+      - name: Run golden-set evaluation
+        run: PYTHONPATH=backend python -m app.eval > eval-report.json
+      - name: Show eval summary
+        run: PYTHONPATH=backend python -c "import json; d=json.load(open('eval-report.json')); print({'recall': d['recall'], 'precision': d['precision'], 'f2': d['f2'], 'missed': [m['id'] for m in d['missed_cases']]})"
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Build React/Vite app
+        working-directory: frontend
+        run: npm run build
