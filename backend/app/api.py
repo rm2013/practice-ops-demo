@@ -55,8 +55,8 @@ async def value_error_handler(_request: Request, exc: ValueError):
 
 
 def _conn():
-    conn = connect()
-    return conn
+    # Read-only SQLite connection: the public deployment never writes to the database.
+    return connect(read_only=True)
 
 
 def _identity(conn, request: Request) -> dict[str, Any]:

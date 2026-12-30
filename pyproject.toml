@@ -1,0 +1,19 @@
+[project]
+name = "practice-ops-demo"
+version = "1.0.0"
+description = "Synthetic operations console demo. Not medical advice. Not legal advice."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.170.4",
+    "uvicorn==0.58.0",
+    "PyYAML==6.0.5",
+    "pydantic==2.14.4",
+]
+
+[tool.vercel]
+# Vercel's FastAPI preset loads the `app` object from this module.
+entrypoint = "backend.app.main:app"
+
+[tool.vercel.scripts]
+# Builds the Vite frontend and seeds the read-only SQLite demo database.
+build = "bash scripts/vercel_build.sh"

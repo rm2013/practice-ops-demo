@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "backend/app/main.py": {
+      "maxDuration": 30,
+      "includeFiles": "{frontend/dist/**,config/**,eval/**,data/demo.sqlite3}",
+      "excludeFiles": "{backend/tests/**,.venv/**,frontend/node_modules/**,**/__pycache__/**}"
+    }
+  }
+}

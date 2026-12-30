@@ -230,11 +230,21 @@ def db_path() -> Path:
     return Path(p) if p else DEFAULT_DB_PATH
 
 
-def connect(path: Path | str | None = None) -> sqlite3.Connection:
+def connect(path: Path | str | None = None, *, read_only: bool = False) -> sqlite3.Connection:
+    """Open the demo database.
+
+    The public API uses read_only=True so it works on read-only serverless
+    filesystems (e.g. Vercel) and cannot mutate the seeded data.
+    """
     p = Path(path) if path else db_path()
-    if str(p) != ":memory:":
+    if str(p) == ":memory:":
+        conn = sqlite3.connect(":memory:")
+    elif read_only:
+        resolved = p.resolve()
+        conn = sqlite3.connect(f"file:{resolved.as_posix()}?mode=ro", uri=True)
+    else:
         p.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(p))
+        conn = sqlite3.connect(str(p))
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn

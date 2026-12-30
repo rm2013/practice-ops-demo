@@ -6,7 +6,7 @@ PYTHONPATH := backend
 export PYTHONPATH
 
 .PHONY: setup seed run test eval frontend-build docker-build docker-run
-.PHONY: reset-db flow
+.PHONY: reset-db flow vercel-build
 
 setup:
 	python3 -m venv .venv
@@ -35,6 +35,9 @@ eval:
 
 flow:
 	$(PYTHON) scripts/demo_flow.py
+
+vercel-build:
+	PYTHON_BIN=$(PYTHON) bash scripts/vercel_build.sh
 
 docker-build:
 	docker build -t practice-ops-demo:latest .

@@ -18,7 +18,7 @@ make setup          # creates .venv, installs requirements.txt, runs npm install
 make seed           # creates data/demo.sqlite3 with the deterministic synthetic dataset
 make frontend-build # builds frontend/dist
 make run            # seeds, builds frontend, serves FastAPI on http://localhost:8000
-make test           # pytest suite (132 tests)
+make test           # pytest suite (133 tests)
 make eval           # prints golden-set evaluation JSON
 make flow           # runs scripts/demo_flow.py (full acceptance flow)
 ```
@@ -59,6 +59,44 @@ docker compose up --build
 ```
 
 The container builds the Vite frontend in a Node stage, seeds the SQLite database only if it does not exist, and serves the FastAPI app on port 8000 with the built frontend at `/`. The running API is **read-only**: there are no write endpoints, so visitors cannot change server-side data.
+
+### Deploy to Vercel (optional, after pushing to GitHub)
+
+The repository is pre-configured for a single Vercel Python/FastAPI deployment:
+
+- `pyproject.toml` sets `[tool.vercel] entrypoint = "backend.app.main:app"` and `[tool.vercel.scripts] build = "bash scripts/vercel_build.sh"`.
+- `scripts/vercel_build.sh` builds the Vite frontend and seeds `data/demo.sqlite3` during the Vercel build.
+- `vercel.json` includes `frontend/dist/**`, `config/**`, `eval/**` and `data/demo.sqlite3` in the `backend/app/main.py` function bundle and excludes tests/dev folders.
+- The API opens SQLite with `mode=ro` (`backend/app/db.py`), so the running function works on Vercel's read-only filesystem and cannot write to the database.
+- No environment variables or API keys are required.
+
+Steps:
+
+1. Push this repository to GitHub (the repo is initialized locally and has commits).
+2. In Vercel: **Add New → Project**, import the GitHub repository, keep the project root as the repository root, and leave the Build Command unset so Vercel uses the `[tool.vercel.scripts] build` step. FastAPI is detected from `requirements.txt` / `pyproject.toml`.
+3. Click **Deploy**. The first deployment of a new project goes to production, so check the preview if you prefer.
+4. Or with the Vercel CLI:
+
+   ```bash
+   npm i -g vercel
+   vercel login
+   vercel            # preview deployment
+   vercel --prod     # production deployment
+   ```
+
+5. Verify `https://<your-deployment>/api/health` returns the demo banner and open `/` for the console.
+
+To test the exact Vercel build step locally:
+
+```bash
+make vercel-build   # runs npm ci + vite build + python -m app.seed
+```
+
+Notes for Vercel:
+
+- The demo is intentionally public and read-only; the identity/role selector is a demo mechanism, not real authentication.
+- The SQLite database is seeded at build time and never written at runtime. Re-deploy to reset it to the deterministic synthetic seed.
+- If Vercel's build environment cannot run `npm ci` for your plan/settings, use the Docker image instead or split the deploy with Vercel Services (Vite frontend service + FastAPI backend service) and copy `config/demo.yaml` and `eval/golden_messages.json` into the backend service bundle.
 
 ---
 
@@ -238,7 +276,7 @@ This is a synthetic demonstration, **not a compliance claim**, not a certificati
 
 ## Testing and CI
 
-- `make test` runs `pytest -q backend/tests` — **132 tests** covering:
+- `make test` runs `pytest -q backend/tests` — **133 tests** covering:
   - every operational rule with boundary cases (business days/holidays, GFE 3/9/10/<3/request, licence stale at 365/366, expiry day, payer enrollment boundaries, MNT exact/over/1-min boundary, referral expiry boundaries, record access day 15/16, second extension, missing reason, weekend, unsigned note 24h ±1s, admin/clinical ack SLAs with holiday, triage categories/typos/misses, consent/opt-out, fixed text safety)
   - evidence-first intake extraction and quote verification
   - A1–A6 permission/integration tests through the FastAPI TestClient (denied by default, tenant-bound and expiring break-glass, minimum-necessary keys and absence of clinical strings, cross-tenant denial, admin-cannot-sign, edit invalidation, owner-only option, tenant-scoped export, offboarding steps audited, vendor BAA states, data-use gate blocks)
@@ -280,7 +318,7 @@ practice-ops-demo/
 │   │   ├── eval.py              # recall, precision, F2, Wilson 95%, confusion matrix
 │   │   ├── rules/               # gfe, licensing, medicare, record_access, notes_sla, consent
 │   │   └── services.py          # read-only service layer
-│   └── tests/                   # pytest suite (132 tests)
+│   └── tests/                   # pytest suite (133 tests)
 └── frontend/                    # React 18 + Vite
     └── src/
         ├── App.jsx               # shell, identity/tenant/date switchers, break-glass, footer

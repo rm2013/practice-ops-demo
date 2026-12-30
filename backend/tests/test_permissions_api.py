@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 from datetime import datetime, timedelta, timezone
+
+import pytest
 
 from app.authz import issue_break_glass_token
 from app.config import CONFIG
@@ -489,6 +492,17 @@ def test_public_api_has_no_write_routes_and_reads_do_not_mutate_db(client, seede
         after[table] = conn.execute(f"SELECT COUNT(*) AS c FROM {table}").fetchone()["c"]
     assert before == after
     conn.close()
+
+
+def test_api_uses_a_read_only_sqlite_connection(seeded_db):
+    from app.db import connect
+    c = connect(read_only=True)
+    with pytest.raises(sqlite3.OperationalError):
+        c.execute("INSERT INTO payers (id, name) VALUES ('should_fail', 'Should fail')")
+    c.close()
+    c = connect(read_only=True)
+    assert c.execute("SELECT COUNT(*) AS c FROM tenants").fetchone()["c"] == 3
+    c.close()
 
 
 def test_sandbox_date_picker_recalculates_timers_without_writes(client):
