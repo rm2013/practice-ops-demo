@@ -31,16 +31,18 @@ To use a different port, override `PORT` (default `8000`):
 make run PORT=9000                          # serves on http://localhost:9000
 make docker-run PORT=9000                   # maps host port 9000 -> container 8000
 PORT=9000 docker compose up --build         # compose port override
-# or run uvicorn directly:
-PYTHONPATH=backend .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 9000
+# or run uvicorn directly from the repository root:
+.venv/bin/python -m uvicorn --app-dir backend app.main:app --host 0.0.0.0 --port 9000
 ```
+
+If you see `ModuleNotFoundError: No module named 'app'`, Uvicorn was started without the backend on its import path. Either run from the repository root with `--app-dir backend` (as above), or set `PYTHONPATH=backend`.
 
 For frontend hot reload during development:
 
 ```bash
-# terminal 1
+# terminal 1 (run from the repository root)
 make seed
-PYTHONPATH=backend .venv/bin/python -m uvicorn app.main:app --reload --port 8000
+.venv/bin/python -m uvicorn --app-dir backend app.main:app --reload --port 8000
 # terminal 2
 cd frontend && npm run dev   # http://localhost:5173, proxies /api to :8000
 ```

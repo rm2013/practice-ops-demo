@@ -25,7 +25,7 @@ reset-db:
 	$(PYTHON) -m app.seed
 
 run: seed frontend-build
-	$(PYTHON) -m uvicorn app.main:app --host 0.0.0.0 --port $(PORT)
+	$(PYTHON) -m uvicorn --app-dir backend app.main:app --host 0.0.0.0 --port $(PORT)
 
 test:
 	$(PYTEST) -q backend/tests
